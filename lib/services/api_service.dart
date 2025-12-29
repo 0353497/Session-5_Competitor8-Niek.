@@ -19,10 +19,13 @@ class ApiService {
   static Future<String> signOut() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString("SessionToken");
+
     final json = await http.delete(
       headers: {"Authorization": "Bearer $token"},
       Uri.parse("$baseUrl/api/auth/signout"),
     );
+    await prefs.remove("username");
+    await prefs.remove("SessionToken");
     final data = jsonDecode(json.body);
     return data.toString();
   }

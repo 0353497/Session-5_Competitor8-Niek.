@@ -74,9 +74,9 @@ class _HomePageState extends State<HomePage> {
 
     if (isPast) {
       if (status == "booked") {
-        return Colors.green.withOpacity(0.3);
+        return Colors.green.withAlpha(30);
       }
-      return Colors.grey.withOpacity(0.3);
+      return Colors.grey.withAlpha(30);
     } else {
       if (status == "booked") return Colors.green;
       if (status == "waitingList") return Colors.yellow;
@@ -169,8 +169,8 @@ class _HomePageState extends State<HomePage> {
                 );
               }
             },
-            icon: Icon(Icons.logout, color: Colors.white),
-            label: Text("Sign Out", style: TextStyle(color: Colors.white)),
+            icon: Icon(Icons.logout),
+            label: Text("Sign Out"),
           ),
         ],
       ),
@@ -291,12 +291,10 @@ class _HomePageState extends State<HomePage> {
                               Text(
                                 DateFormat("EEE").format(shownDate),
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontWeight: FontWeight.bold),
                               ),
                               Text(
                                 DateFormat("d MMM").format(shownDate),
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 12),
                               ),
                               SizedBox(height: 8),
                               ...coursesToShow.map((course) {
@@ -332,15 +330,10 @@ class _HomePageState extends State<HomePage> {
                                           Text(
                                             course["title"].toString(),
                                             textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.bold,
-                                            ),
                                           ),
                                           SizedBox(height: 4),
                                           Text(
                                             "${DateFormat("HH:mm").format(start)}-${DateFormat("HH:mm").format(end)}",
-                                            style: TextStyle(fontSize: 10),
                                           ),
                                         ],
                                       ),
@@ -379,10 +372,7 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              course["title"].toString(),
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
+            Text(course["title"].toString()),
             SizedBox(height: 16),
             if (course["thumbnail"] != null)
               Image.network(
@@ -393,7 +383,7 @@ class _HomePageState extends State<HomePage> {
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
                     height: 200,
-                    color: Colors.grey[300],
+                    color: Colors.grey,
                     child: Icon(Icons.image_not_supported),
                   );
                 },
@@ -401,13 +391,9 @@ class _HomePageState extends State<HomePage> {
             SizedBox(height: 16),
             Text(
               course["description"]?.toString() ?? "No description available",
-              style: TextStyle(fontSize: 14),
             ),
             SizedBox(height: 16),
-            Text(
-              "Maximum participants: ${course["maxParticipants"]}",
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
+            Text("Maximum participants: ${course["maxParticipants"]}"),
             SizedBox(height: 8),
             Text(
               "Status: ${_getStatusText(status)}",
@@ -416,12 +402,6 @@ class _HomePageState extends State<HomePage> {
                 color: _getStatusColor(status),
               ),
             ),
-            if (status == "waitingList" &&
-                course["waitingListPosition"] != null)
-              Text(
-                "Position in waiting list: ${course["waitingListPosition"]}",
-                style: TextStyle(fontStyle: FontStyle.italic),
-              ),
             SizedBox(height: 16),
             if (!isPast) ...[
               if (status == "notBooked" && !isFullyBooked)
@@ -493,12 +473,7 @@ class _HomePageState extends State<HomePage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
-            child: Text(
-              DateFormat.yMMMd().format(weekStart),
-              style: TextStyle(fontSize: 16),
-            ),
-          ),
+          Expanded(child: Text(DateFormat.yMMMd().format(weekStart))),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
