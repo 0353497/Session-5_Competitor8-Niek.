@@ -2,7 +2,7 @@
     <uses-permission android:name="android.permission.INTERNET"></uses-permission>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"></uses-permission>
     <application
-        android:label="vier_tore_gym"
+        android:label="VierToreGym Courses"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

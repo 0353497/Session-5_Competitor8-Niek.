@@ -28,7 +28,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> _loadUsername() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      currentUsername = prefs.getString("Username");
+      currentUsername = prefs.getString("username");
     });
   }
 
@@ -39,7 +39,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   bool get canGoPreviousWeek {
-    final today = DateTime.now();
+    final today = DateTime(2025, 6);
     final todayStart = DateTime(today.year, today.month, today.day);
     final previousWeekStart = weekStart.subtract(Duration(days: 7));
     return previousWeekStart.isAfter(todayStart) ||
@@ -51,21 +51,36 @@ class _HomePageState extends State<HomePage> {
     bool isBooked = false;
     final bookings = course["bookings"] as List?;
     if (bookings != null) {
-      for (var booking in bookings) {
-        isBooked = booking["username"] == currentUsername;
-      }
+      isBooked = bookings.any(
+        (booking) => booking["username"] == currentUsername,
+      );
     }
+    if (isBooked) {
+      final sortedBookings = List<Map<String, dynamic>>.from(bookings ?? []);
+      sortedBookings.sort((a, b) {
+        final aBookedAt = DateTime.parse(a["bookedAt"]);
+        final bBookedAt = DateTime.parse(b["bookedAt"]);
+        return aBookedAt.compareTo(bBookedAt);
+      });
 
-    if ((bookings?.length ?? 0) > course["maxParticipants"] && isBooked) {
-      return "waitingList";
+      final userIndex = sortedBookings.indexWhere(
+        (booking) => booking["username"] == currentUsername,
+      );
+
+      if (userIndex < course["maxParticipants"]) {
+        return "booked";
+      } else {
+        return "waitingList";
+      }
+    } else if (isBooked) {
+      return "booked";
     }
-    if (isBooked) return "Booked";
     return "notBooked";
   }
 
   bool isCourseInPast(String startTime) {
     final courseTime = DateTime.parse(startTime);
-    return courseTime.isBefore(DateTime.now());
+    return courseTime.isBefore(DateTime(2025, 6));
   }
 
   Color getCourseColor(Map<String, dynamic> course) {
@@ -74,7 +89,7 @@ class _HomePageState extends State<HomePage> {
 
     if (isPast) {
       if (status == "booked") {
-        return Colors.green.withAlpha(30);
+        return Colors.green;
       }
       return Colors.grey.withAlpha(30);
     } else {
@@ -323,20 +338,17 @@ class _HomePageState extends State<HomePage> {
                                           : null,
                                       borderRadius: BorderRadius.circular(4),
                                     ),
-                                    child: Opacity(
-                                      opacity: getCourseOpacity(course),
-                                      child: Column(
-                                        children: [
-                                          Text(
-                                            course["title"].toString(),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                          SizedBox(height: 4),
-                                          Text(
-                                            "${DateFormat("HH:mm").format(start)}-${DateFormat("HH:mm").format(end)}",
-                                          ),
-                                        ],
-                                      ),
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          course["title"].toString(),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        SizedBox(height: 4),
+                                        Text(
+                                          "${DateFormat("HH:mm").format(start)}-${DateFormat("HH:mm").format(end)}",
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 );
@@ -362,9 +374,6 @@ class _HomePageState extends State<HomePage> {
 
     final course = selectedCourseDetails!;
     final status = getCourseStatus(course);
-    final isPast = isCourseInPast(course["start"]);
-    final isFullyBooked =
-        course["bookings"]?.length >= course["maxParticipants"];
 
     return Card(
       child: Padding(
@@ -402,39 +411,6 @@ class _HomePageState extends State<HomePage> {
                 color: _getStatusColor(status),
               ),
             ),
-            SizedBox(height: 16),
-            if (!isPast) ...[
-              if (status == "notBooked" && !isFullyBooked)
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: handleBooking,
-                    child: Text("Book Course"),
-                  ),
-                ),
-              if (status == "notBooked" && isFullyBooked)
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: handleJoinWaitingList,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                    ),
-                    child: Text("Join Waiting List"),
-                  ),
-                ),
-              if (status == "booked" || status == "waitingList")
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: handleRemoveBooking,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                    ),
-                    child: Text("Remove Booking"),
-                  ),
-                ),
-            ],
           ],
         ),
       ),
@@ -473,7 +449,7 @@ class _HomePageState extends State<HomePage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(child: Text(DateFormat.yMMMd().format(weekStart))),
+          Expanded(child: Text(DateFormat("yyyy-MM-DD").format(selectedDate))),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -492,7 +468,7 @@ class _HomePageState extends State<HomePage> {
               ElevatedButton(
                 onPressed: () {
                   setState(() {
-                    selectedDate = DateTime.now();
+                    selectedDate = DateTime(2025, 6);
                   });
                 },
                 child: Text("Current Week"),
